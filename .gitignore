@@ -1,0 +1,31 @@
+# 민감정보 / 비밀 키 — 절대 커밋 금지
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+*.secret
+secrets/
+credentials*
+*credential*.json
+service-account*.json
+.netrc
+.ssh/
+*.env
+
+# 로컬 환경 / 캐시
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.cache/
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
