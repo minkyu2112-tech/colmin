@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정오표 (ERRATA) — 빨간 색연필이 찾아주는 우리말 교정 노트</title>
+<meta name="description" content="글을 붙여넣으면 틀린 곳에 빨간 동그라미를 그려 주는 우리말 교정 도구. 입력한 글은 브라우저 밖으로 나가지 않습니다.">
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap");
+
+  :root{
+    --paper:#fbf8f1;
+    --paper2:#fffdf7;
+    --ink:#2f3238;
+    --ink-soft:#6c6f78;
+    --line:#d9d2c4;
+    --red:#c9403c;
+    --red-soft:#f6dcd8;
+    --yellow:#f2d879;
+    --green:#7ea36f;
+    --blue:#6f8fae;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(242,216,121,.20), transparent 34%),
+      radial-gradient(circle at 88% 84%, rgba(111,143,174,.12), transparent 32%),
+      #f4efe4;
+    color:var(--ink);
+    line-height:1.55;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 56px;position:relative;}
+
+  header.hero{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:18px;}
+  .logo-slip{
+    width:86px;height:104px;background:var(--paper2);
+    border:2.5px solid #5a5348;
+    border-radius:6px 10px 7px 11px / 11px 6px 12px 7px;
+    transform:rotate(-4deg);
+    box-shadow:4px 5px 0 rgba(90,83,72,.16);
+    position:relative;flex:0 0 auto;
+  }
+  .logo-slip i{display:block;height:2px;background:#cfc7b5;margin:13px 12px 0;border-radius:2px;}
+  .logo-slip i:nth-child(1){margin-top:20px;}
+  .logo-slip i:nth-child(4){width:58%;}
+  .logo-slip b{
+    position:absolute;right:12px;bottom:12px;color:var(--red);
+    font-family:'Nanum Pen Script',cursive;font-size:34px;line-height:1;transform:rotate(8deg);
+  }
+  .title-block h1{
+    font-family:'Nanum Pen Script',cursive;
+    font-size:clamp(44px,6vw,72px);line-height:.95;margin:0;letter-spacing:1px;
+  }
+  .title-block h1 span{color:var(--red);}
+  .title-block p{margin:6px 0 0;font-size:20px;color:var(--ink-soft);}
+  .underline{height:8px;margin-top:6px;width:min(430px,86vw);
+    background:linear-gradient(90deg,var(--red) 0 0) center/100% 3px no-repeat;
+    position:relative;opacity:.75;filter:url(#wobble);}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+  .chip{font-size:16px;padding:5px 12px;border:1.5px solid #8a8375;border-radius:20px 16px 19px 15px;background:#fffdf8;color:#4c4d52;}
+  .chip.red{border-color:var(--red);color:var(--red);background:#fff7f5;}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:18px;align-items:start;}
+  @media (max-width:880px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--paper);border:2px solid #5d564a;
+    border-radius:14px 10px 16px 9px / 10px 15px 9px 14px;
+    box-shadow:5px 6px 0 rgba(93,86,74,.14);
+    padding:16px 16px 14px;position:relative;
+  }
+  .card h2{margin:0 0 10px;font-size:26px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .card h2 .num{font-family:'Nanum Pen Script',cursive;color:var(--red);font-size:30px;font-weight:400;}
+  .btn{
+    font-family:inherit;font-size:19px;cursor:pointer;border:2px solid #5d564a;background:#fffdf8;
+    color:var(--ink);padding:7px 14px;border-radius:12px 9px 13px 8px / 9px 12px 8px 13px;
+    box-shadow:2px 3px 0 rgba(93,86,74,.18);transition:transform .06s, box-shadow .06s;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 rgba(93,86,74,.2);}
+  .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(93,86,74,.2);}
+  .btn.primary{background:var(--red);border-color:#8f2c29;color:#fff8f2;box-shadow:2px 3px 0 rgba(143,44,41,.35);}
+  .btn.ghost{background:transparent;border-style:dashed;color:#55565c;}
+  .btn.small{font-size:16px;padding:4px 10px;}
+  .btn:disabled{opacity:.45;cursor:default;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+
+  textarea#editor{
+    width:100%;min-height:330px;resize:vertical;padding:16px 16px;
+    font-family:inherit;font-size:21px;line-height:1.62;color:var(--ink);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31.6px, rgba(190,181,163,.42) 32px);
+    border:1.5px solid #b7ae9c;border-radius:8px 12px 9px 11px;
+    outline:none;box-shadow:inset 0 2px 6px rgba(90,83,72,.06);
+  }
+  textarea#editor:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(201,64,60,.14);}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:17px;color:var(--ink-soft);}
+  .stats b{color:var(--ink);font-weight:700;}
+
+  .report-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .score{
+    min-width:78px;text-align:center;border:2px solid var(--red);color:var(--red);
+    border-radius:50% 46% 52% 48% / 48% 52% 46% 50%;
+    padding:6px 8px;transform:rotate(-2deg);background:#fff9f7;flex:0 0 auto;
+  }
+  .score b{display:block;font-size:32px;line-height:1;}
+  .score span{font-size:14px;}
+  .report-head p{margin:0;font-size:18px;color:var(--ink-soft);}
+
+  .finding{
+    background:#fffdf8;border:1.6px solid #b9b09e;border-radius:10px 13px 9px 12px / 12px 9px 13px 8px;
+    padding:10px 12px;margin:9px 0;position:relative;
+  }
+  .finding.pending{box-shadow:3px 3px 0 rgba(201,64,60,.12);}
+  .f-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;}
+  .badge{font-size:14px;padding:1px 9px;border-radius:14px;border:1.4px solid currentColor;}
+  .badge.spell{color:#a13a36;}
+  .badge.space{color:#3c6d9a;}
+  .badge.punct{color:#7a5a17;}
+  .badge.style{color:#4e7a45;}
+  .f-diff{font-size:21px;margin:5px 0 2px;word-break:break-all;}
+  .f-diff s{color:#8b8b8b;text-decoration-color:var(--red);text-decoration-thickness:2px;text-decoration-style:wavy;}
+  .f-diff .arrow{color:var(--red);margin:0 7px;font-family:'Nanum Pen Script',cursive;font-size:24px;}
+  .f-diff .fix{color:var(--red);font-weight:700;}
+  .f-explain{font-size:17px;color:var(--ink-soft);margin:0;}
+  .f-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px;}
+  .empty{padding:26px 10px;text-align:center;color:var(--ink-soft);font-size:20px;}
+  .empty .big{font-family:'Nanum Pen Script',cursive;font-size:44px;color:var(--green);display:block;}
+  .summary{
+    border-top:1.5px dashed #b9b09e;margin-top:10px;padding-top:10px;font-size:17px;color:var(--ink-soft);
+  }
+  .summary button{margin-top:8px;}
+  .result-box{
+    margin-top:10px;background:#fff;border:1.5px solid #b9b09e;border-radius:10px 13px 9px 12px;
+    padding:12px 14px;font-size:20px;line-height:1.6;white-space:pre-wrap;max-height:240px;overflow:auto;
+  }
+  .note{font-size:16px;color:var(--ink-soft);margin-top:8px;}
+  footer{margin-top:22px;text-align:center;font-size:16px;color:var(--ink-soft);}
+  footer a{color:var(--ink-soft);}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#2f3238;color:#fff;font-size:18px;padding:8px 18px;border-radius:20px;opacity:0;
+    transition:opacity .2s, transform .2s;pointer-events:none;z-index:9;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .hidden{display:none;}
+  .legend{font-size:15px;color:var(--ink-soft);margin:2px 0 6px;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.14" numOctaves="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="logo-slip" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✓</b></div>
+    <div class="title-block">
+      <h1>정오표 <span>ERRATA</span></h1>
+      <div class="underline"></div>
+      <p>빨간 색연필이 찾아주는 우리말 교정 노트</p>
+    </div>
+    <div class="chips">
+      <span class="chip">브라우저에서만 동작</span>
+      <span class="chip">입력 글이 밖으로 나가지 않아요</span>
+      <span class="chip red">무료 · 설치 없음</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="num">1.</span> 고칠 글을 붙여넣기</h2>
+      <div class="toolbar">
+        <button class="btn primary" id="runBtn">정오표 만들기</button>
+        <button class="btn" id="sampleBtn">예문 넣어보기</button>
+        <button class="btn ghost" id="clearBtn">지우기</button>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label="교정할 글" placeholder="여기에 글을 붙여넣고 '정오표 만들기'를 눌러 주세요.
+
+예) 저는 오늘 회의 준비를 할수 있었는데, 준비물이 몇일 전부터 부족했어요. 그래서 역활 분담을 다시 했습니다. 괜찮은거 같아요!"></textarea>
+      <div class="stats">
+        <span>공백 포함 <b id="cAll">0</b>자</span>
+        <span>공백 제외 <b id="cNo">0</b>자</span>
+        <span>문장 <b id="cSent">0</b>개</span>
+        <span>읽는 데 약 <b id="cMin">0</b>분</span>
+      </div>
+      <p class="note">※ 맞춤법·띄어쓰기·문장부호·문체를 규칙으로 살펴봅니다. 낱말의 뜻(문맥)은 헤아리지 못하니, 제안은 한 번 더 읽어 보고 골라 주세요.</p>
+    </section>
+
+    <section class="card" id="reportCard">
+      <h2><span class="num">2.</span> 정오표</h2>
+      <div class="report-head">
+        <div class="score"><b id="scoreNum">0</b><span>군데</span></div>
+        <p id="reportMsg">아직 비어 있어요. 왼쪽에 글을 넣고 <b>정오표 만들기</b>를 눌러 주세요.</p>
+      </div>
+      <div id="findings"></div>
+      <div id="summary" class="summary hidden">
+        <div id="summaryText"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn small primary" id="applyAllBtn">고칠 수 있는 곳 모두 적용</button>
+          <button class="btn small" id="copyBtn">고친 글 복사</button>
+          <button class="btn small ghost" id="downloadBtn">정오표 내려받기 (.txt)</button>
+        </div>
+        <div id="resultBox" class="result-box hidden" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p><b>정오표 (ERRATA)</b> — HACK:ON 겨울 AI 해커톤 온라인 부문 출품작 · 만든 사람 도도새<br>
+    규칙 기반 교정은 이 페이지 안에서만 돌아가며, 글을 서버로 보내지 않습니다.</p>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var editor = $('editor');
+
+  /* ---------------- 규칙 ---------------- */
+  var RULES = [
+    /* 맞춤법 */
+    {kind:'맞춤법', cls:'spell', re:/됬/g, rep:'됐', why:'“됬”은 틀린 표기예요. “됐”으로 적습니다.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/되요/g, rep:'돼요', why:'“되요”가 아니라 “돼요”(되어요의 준말)예요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/되서/g, rep:'돼서', why:'“되서”가 아니라 “돼서”(되어서의 준말)예요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/않하/g, rep:'안 하', why:'“않하”가 아니라 “안 하”예요. “않”은 “아니하다”의 준말(뒤에 -다/-고/-지 등)에 씁니다.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/않되/g, rep:'안 되', why:'“않되”가 아니라 “안 되”예요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/뵈요/g, rep:'봬요', why:'“뵈요”가 아니라 “봬요”(뵈어요의 준말)예요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/어떻해/g, rep:'어떻게', why:'“어떻해”가 아니라 “어떻게”예요. (“어떡해”는 “어떻게 해”의 준말로 쓰입니다.)', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/웬지/g, rep:'왠지', why:'“왠지”(왜인지의 준말)가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/왠만/g, rep:'웬만', why:'“웬만(하다)”이 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/왠일/g, rep:'웬일', why:'“웬일”이 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/몇일/g, rep:'며칠', why:'“몇일”이 아니라 “며칠”이 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/오랫만/g, rep:'오랜만', why:'“오랫만”이 아니라 “오랜만”이 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/금새/g, rep:'금세', why:'“금새”가 아니라 “금세”(금시에의 준말)가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/역활/g, rep:'역할', why:'“역활”이 아니라 “역할”이 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/어의없/g, rep:'어이없', why:'“어의없다”가 아니라 “어이없다”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/설겆이/g, rep:'설거지', why:'“설겆이”가 아니라 “설거지”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/깨끗히/g, rep:'깨끗이', why:'“깨끗이”가 맞아요. (-히가 아니라 -이로 적는 부사)', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/서슴치/g, rep:'서슴지', why:'“서슴지”가 맞아요. (-치 → -지)', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/통들어/g, rep:'통틀어', why:'“통틀어”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/옜날/g, rep:'옛날', why:'“옛날”이 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/희안/g, rep:'희한', why:'“희한하다”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/일찌기/g, rep:'일찍이', why:'“일찍이”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/함으로서/g, rep:'함으로써', why:'수단·방법을 뜻할 때는 “-(으)ㅁ으로써”로 적어요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/(할|갈|올|볼|줄|먹을|드릴|보낼)께요/g, rep:function(m,p1){return p1+'게요';}, why:'“-ㄹ께요”가 아니라 “-ㄹ게요”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/(할|될|갈|올|볼|줄|먹을|드릴)꺼/g, rep:function(m,p1){return p1+' 거';}, why:'“꺼”가 아니라 “거”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/거에요/g, rep:'거예요', why:'“거에요”가 아니라 “거예요”가 맞아요.', auto:true},
+    {kind:'맞춤법', cls:'spell', re:/꺼에요/g, rep:'거예요', why:'“꺼에요”가 아니라 “거예요”가 맞아요.', auto:true},
+
+    /* 띄어쓰기 */
+    {kind:'띄어쓰기', cls:'space', re:/할수(?=\s*(있|없|밖에))/g, rep:'할 수', why:'의존 명사 “수”는 띄어 써요: “할 수 있다”.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/할거/g, rep:'할 거', why:'의존 명사 “거”는 띄어 써요: “할 거야”.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/할것/g, rep:'할 것', why:'의존 명사 “것”은 띄어 써요: “할 것이다”.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/될것/g, rep:'될 것', why:'의존 명사 “것”은 띄어 써요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/될거/g, rep:'될 거', why:'의존 명사 “거”는 띄어 써요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/것같/g, rep:'것 같', why:'“것 같다”는 띄어 써요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/거같/g, rep:'거 같', why:'“거 같다”는 띄어 써요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/수 밖에/g, rep:'수밖에', why:'“수밖에”는 붙여 써요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/뿐만아니라/g, rep:'뿐만 아니라', why:'“뿐만 아니라”는 띄어 써요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/[ \t]{2,}/g, rep:' ', why:'글자 사이에 공백이 두 칸 이상 있어요. 한 칸으로 줄여요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/[ \t]+([,.!?])/g, rep:function(m,p1){return p1;}, why:'문장부호 앞에는 공백을 두지 않아요.', auto:true},
+    {kind:'띄어쓰기', cls:'space', re:/([가-힣]{2,})\s+\1(?=[\s.,!?\n]|$)/g, rep:function(m,p1){return p1;}, why:'같은 낱말이 바로 이어서 두 번 나와요.', auto:true}
+  ];
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function analyze(text){
+    var found = [];
+    var i, r, m, rx;
+    for(i=0;i<RULES.length;i++){
+      r = RULES[i];
+      rx = new RegExp(r.re.source, r.re.flags.indexOf('g')>=0 ? r.re.flags : r.re.flags+'g');
+      while((m = rx.exec(text)) !== null){
+        if(m[0].length === 0){ rx.lastIndex++; continue; }
+        var sug = (typeof r.rep === 'function') ? r.rep.apply(null, m) : r.rep;
+        if(sug === m[0]) continue;
+        found.push({
+          start:m.index, end:m.index+m[0].length,
+          text:m[0], suggestion:sug,
+          kind:r.kind, cls:r.cls, explain:r.why, auto:!!r.auto
+        });
+      }
+    }
+
+    /* 줄 끝 마침표가 없는 문장 (10자 이상, 한글 포함) */
+    var lines = text.split('\n');
+    var pos = 0;
+    for(i=0;i<lines.length;i++){
+      var line = lines[i];
+      var t = line.replace(/\s+$/,'');
+      if(t.length >= 10 && /[가-힣]/.test(t) && !/[.!?~…"'"')\]）]$/.test(t)){
+        var at = pos + t.length;
+        found.push({
+          start:at, end:at, text:t.slice(-10), suggestion:' 마침표(.)를 붙여 보세요',
+          kind:'문장부호', cls:'punct', explain:'문장 끝에 마침표가 없어요.', auto:false, insert:true
+        });
+      }
+      pos += line.length + 1;
+    }
+
+    /* 겹치지 않게 앞선 것 우선 */
+    found.sort(function(a,b){ return a.start - b.start || (b.end-b.start) - (a.end-a.start); });
+    var out = [];
+    var lastEnd = -1;
+    for(i=0;i<found.length;i++){
+      var f = found[i];
+      if(f.start < lastEnd) continue;
+      f.id = out.length;
+      out.push(f);
+      lastEnd = Math.max(lastEnd, f.end);
+    }
+    return out;
+  }
+
+  function notes(text){
+    var list = [];
+    var lines = text.split('\n').filter(function(l){ return l.trim().length>0; });
+    var sentenceCount = 0;
+    var longCount = 0;
+    lines.forEach(function(line){
+      var parts = line.split(/[.!?。！？]+/).map(function(s){return s.trim();}).filter(Boolean);
+      sentenceCount += parts.length || 1;
+      parts.forEach(function(s){ if(s.replace(/\s/g,'').length >= 90) longCount++; });
+    });
+    if(longCount>0) list.push('한 문장이 90자 넘게 긴 곳이 '+longCount+'군데 있어요. 두 문장으로 나눠 보면 읽기 좋아요.');
+    var too = (text.match(/너무/g)||[]).length;
+    if(too>=4) list.push('“너무”를 '+too+'번 썼어요. “매우·아주·몹시”나 구체적인 표현으로 바꿔 보세요.');
+    var hap = (text.match(/(습니다|합니다|입니다|됩니다|입니다\.)/g)||[]).length;
+    var hae = (text.match(/(해요|예요|이에요|어요|아요|게요|네요|죠)(?=[\s.!?\n]|$)/g)||[]).length;
+    if(hap>=3 && hae>=3) list.push('“-습니다”체 '+hap+'곳과 “-해요”체 '+hae+'곳이 섞여 있어요. 한 가지 말투로 맞춰 보세요.');
+    return list;
+  }
+
+  var state = { text:'', findings:[], notes:[], analyzed:false };
+
+  function stats(text){
+    var all = text.length;
+    var no = text.replace(/\s/g,'').length;
+    var sent = text.trim() ? text.split(/[.!?。！？\n]+/).filter(function(s){return s.trim().length>0;}).length : 0;
+    $('cAll').textContent = all;
+    $('cNo').textContent = no;
+    $('cSent').textContent = sent;
+    $('cMin').textContent = (no/500 < 0.1 && no>0) ? '<0.1' : (Math.round((no/500)*10)/10);
+  }
+
+  function toast(msg){
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('show'); }, 1600);
+  }
+
+  function render(){
+    var box = $('findings');
+    box.innerHTML = '';
+    var n = state.findings.length;
+    $('scoreNum').textContent = n;
+    if(!state.analyzed){
+      $('reportMsg').innerHTML = '아직 비어 있어요. 왼쪽에 글을 넣고 <b>정오표 만들기</b>를 눌러 주세요.';
+      $('summary').classList.add('hidden');
+      return;
+    }
+    if(n === 0){
+      $('reportMsg').textContent = '빨간 동그라미 칠 곳을 찾지 못했어요. 깔끔한 글이네요!';
+      box.innerHTML = '<div class="empty"><span class="big">✓ 통과</span>규칙으로 살펴본 바로는 고칠 곳이 없어요.</div>';
+    }else{
+      $('reportMsg').innerHTML = '빨간 색연필이 <b>'+n+'군데</b>에 동그라미를 그렸어요.';
+      var html = '';
+      state.findings.forEach(function(f){
+        var before = state.text.slice(Math.max(0,f.start-10), f.start).replace(/\n/g,' ');
+        var after  = state.text.slice(f.end, Math.min(state.text.length, f.end+10)).replace(/\n/g,' ');
+        var diff;
+        if(f.insert){
+          diff = '<span class="fix">'+esc(f.text)+' … → 마침표 추가</span>';
+        }else{
+          diff = '…'+esc(before)+'<s>'+esc(f.text)+'</s><span class="arrow">→</span><span class="fix">'+esc(f.suggestion)+'</span>'+esc(after)+'…';
+        }
+        html += '<div class="finding pending" data-id="'+f.id+'">'+
+          '<div class="f-top"><span class="badge '+f.cls+'">'+esc(f.kind)+'</span><span>'+esc(f.explain)+'</span></div>'+
+          '<div class="f-diff">'+diff+'</div>'+
+          (f.auto ? '<div class="f-actions"><button class="btn small" data-apply="'+f.id+'">적용</button></div>' : '')+
+          '</div>';
+      });
+      box.innerHTML = html;
+    }
+    var noteList = state.notes;
+    var sum = $('summary');
+    var total = state.findings.length + noteList.length;
+    if(total===0){
+      sum.classList.add('hidden');
+      return;
+    }
+    sum.classList.remove('hidden');
+    var st = '';
+    if(n>0) st += '고칠 수 있는 곳 <b>'+n+'</b>군데';
+    if(noteList.length){
+      st += (st? ' · ':'') + '한 번 더 읽어 볼 점 <b>'+noteList.length+'</b>가지<button class="btn small ghost" id="redoBtn" style="margin-left:8px">다시 교정</button>';
+    }
+    $('summaryText').innerHTML = st || '';
+    var boxEl = $('resultBox'); boxEl.classList.add('hidden');
+    $('applyAllBtn').disabled = (n===0);
+  }
+
+  function applyOne(id){
+    var f = state.findings.filter(function(x){return x.id===id;})[0];
+    if(!f) return;
+    var t = editor.value;
+    if(f.insert){
+      editor.value = t.slice(0,f.start) + '.' + t.slice(f.end);
+    }else{
+      editor.value = t.slice(0,f.start) + f.suggestion + t.slice(f.end);
+    }
+    run(true);
+  }
+
+  function applyAll(autoOnly){
+    var t = editor.value;
+    var list = state.findings.slice().sort(function(a,b){return b.start-a.start;});
+    var changed = 0;
+    list.forEach(function(f){
+      if(f.start < 0) return;
+      if(f.insert){
+        t = t.slice(0,f.start) + '.' + t.slice(f.end);
+        changed++;
+      }else if(f.auto !== false){
+        t = t.slice(0,f.start) + f.suggestion + t.slice(f.end);
+        changed++;
+      }
+    });
+    editor.value = t;
+    run(true);
+    toast(changed>0 ? changed+'군데를 고쳤어요.' : '한꺼번에 고칠 수 있는 곳은 없어요.');
+  }
+
+  function run(silent){
+    var t = editor.value;
+    state.text = t; state.analyzed = true;
+    state.findings = t.trim() ? analyze(t) : [];
+    state.notes = t.trim() ? notes(t) : [];
+    stats(t);
+    render();
+    if(!silent) toast(t.trim() ? '정오표를 만들었어요.' : '먼저 글을 적어 주세요.');
+  }
+
+  $('runBtn').addEventListener('click', function(){ run(false); });
+  $('clearBtn').addEventListener('click', function(){ editor.value=''; state.analyzed=false; state.findings=[]; state.notes=[]; stats(''); render(); editor.focus(); });
+  $('sampleBtn').addEventListener('click', function(){
+    editor.value = '저는 오늘 팀 프로젝트 회의 준비를 할수 있었는데, 준비물이 몇일 전부터 부족했어요.\n' +
+      '그래서 역활 분담을 다시 했습니다. 각자 맡은 일을 끝까지 하기로 했어요.\n' +
+      '발표 자료도 금새 만들었고, 어의없게도 시간이 남았어요! 다음에는 오랫만에 회의실을 일찌기 잡아볼께요.\n' +
+      '준비가 부족했지만 결과는 괜찮은거 같아요. 모두 수고했어요';
+    run(false);
+  });
+  $('findings').addEventListener('click', function(e){
+    var id = e.target.getAttribute && e.target.getAttribute('data-apply');
+    if(id !== null && id !== undefined) applyOne(parseInt(id,10));
+  });
+  $('applyAllBtn').addEventListener('click', function(){ applyAll(true); });
+  editor.addEventListener('input', function(){
+    stats(editor.value);
+    if(state.analyzed){ state.analyzed = false; state.findings=[]; state.notes=[]; render(); }
+  });
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'redoBtn'){ run(false); }
+  });
+  $('copyBtn').addEventListener('click', function(){
+    var t = editor.value;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast('고친 글을 복사했어요.'); }, function(){ toast('복사가 막혔어요. 직접 선택해 복사해 주세요.'); });
+    }else{
+      editor.select(); document.execCommand('copy'); toast('고친 글을 복사했어요.');
+    }
+  });
+  $('downloadBtn').addEventListener('click', function(){
+    var n = state.findings.length;
+    var out = [];
+    out.push('정오표 (ERRATA) — 우리말 교정 노트');
+    out.push('만든 시각: ' + new Date().toLocaleString('ko-KR'));
+    out.push('');
+    out.push('■ 고친 글');
+    out.push(state.notes.length ? '' : '');
+    out.push(editor.value);
+    out.push('');
+    out.push('■ 정오표 (' + n + '군데)');
+    if(n===0) out.push('- 규칙으로 살펴본 바로는 고칠 곳이 없습니다.');
+    state.findings.forEach(function(f, idx){
+      if(f.insert){
+        out.push((idx+1) + '. [문장부호] ' + f.explain + ' (' + f.text + '…)');
+      }else{
+        out.push((idx+1) + '. [' + f.kind + '] ' + f.text + ' → ' + f.suggestion + ' — ' + f.explain);
+      }
+    });
+    if(state.notes.length){
+      out.push('');
+      out.push('■ 한 번 더 읽어 볼 점');
+      state.notes.forEach(function(s){ out.push('- ' + s); });
+    }
+    out.push('');
+    out.push('※ 입력한 글은 브라우저 안에서만 처리됐습니다.');
+    var blob = new Blob([out.join('\n')], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '정오표_ERRATA.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('정오표 파일을 내려받았어요.');
+  });
+
+  stats('');
+})();
+</script>
+</body>
+</html>
